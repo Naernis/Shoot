@@ -24,7 +24,7 @@ public class GamePanel extends JPanel implements ActionListener {
     public GamePanel() {
         setPreferredSize(new Dimension(700, 700));
         setBackground(Color.BLACK);
-        player = new Player(250, 250);
+        player = new Player(350, 350, 700, 700);
         bullets = new ArrayList<>();
         timer = new Timer(16, this);
         timer.start();
@@ -39,7 +39,9 @@ public class GamePanel extends JPanel implements ActionListener {
     addMouseListener(new MouseHandler(player, bullets)); 
     addKeyListener(new KeyboardHandler(player));
     setFocusable(true);
+    
     }
+    
     // Vérification des événements (monstre touché ? mort ? apparition de monstre ?
     // etc...)
     @Override
@@ -134,10 +136,8 @@ public class GamePanel extends JPanel implements ActionListener {
         if (score >= 450 ) {
             availableTypes.add(MonsterType.BOSS);
         }
-    
         MonsterType randomType = availableTypes.get((int) (Math.random() * availableTypes.size()));
 
-        
         double speedMultiplier = 1.0 + (score / 1000.0); //Ajout de +1% de vitesse tout les 100 points
         monsters.add(new Monster(x, y, randomType, speedMultiplier, player));
     }
@@ -176,6 +176,7 @@ public class GamePanel extends JPanel implements ActionListener {
     }
 
     private long getSpawnInterval() { //Ajout de l'intervalle d'apparition des monstres avec le score
-        return 1800 - (score * 1);  
+        return Math.max(500, 1800 - score);  
     }
+    
 }

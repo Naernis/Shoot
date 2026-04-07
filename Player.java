@@ -5,7 +5,7 @@ import javax.imageio.ImageIO;
 import java.io.IOException;
 
 public class Player {
-    private int x, y;
+    private int x, y, gameWidth, gameHeight;
     private final int speed = 3;
     private final int size = 40;
     private int health = 10;
@@ -14,26 +14,34 @@ public class Player {
     private BufferedImage spritePlayer;
 
     // Emplacement du joueur et chemin de son sprite
-    public Player(int x, int y) {
+    public Player(int x, int y, int gameWidth, int gameHeight) {
         this.x = x;
         this.y = y;
+        this.gameWidth = gameWidth;
+        this.gameHeight = gameHeight;
         try {
             spritePlayer = ImageIO.read(getClass().getResource("/resources/player.png"));
         } catch (IOException e) {
+            System.err.println("Erreur chargement du sprite du joueur.");
             e.printStackTrace();
         }
     }
 
-    // Mise à jour de son déplacement
+    private void move() {
+        if (left) x -= speed;
+        if (right) x += speed;
+        if (up) y -= speed;
+        if (down) y += speed;
+    }
+    
+    private void clampPosition() {
+        x = Math.max(0, Math.min(x, gameWidth - size));
+        y = Math.max(0, Math.min(y, gameHeight - size));
+    }
+    
     public void update() {
-        if (left)
-            x -= speed;
-        if (right)
-            x += speed;
-        if (up)
-            y -= speed;
-        if (down)
-            y += speed;
+        move();
+        clampPosition();
     }
 
     // Affichage joueur
@@ -56,6 +64,7 @@ public class Player {
             up = true;
         if (e.getKeyCode() == KeyEvent.VK_DOWN)
             down = true;
+            
     }
 
     // Détection touche relâcher
@@ -76,6 +85,14 @@ public class Player {
             health = 0;
     }
 
+    public void heal(int amount) {
+        health = Math.min(maxHealth, health + amount);
+    }
+    
+    public boolean isDead() {
+        return health <= 0;
+    }
+
     public int getX() {
         return x;
     }
@@ -94,5 +111,10 @@ public class Player {
 
     public int getSize() {
         return size;
+    }
+
+    public void setGameSize(int gameWidth, int gameHeight) {
+        this.gameWidth = gameWidth;
+        this.gameHeight = gameHeight;
     }
 }
